@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">المساعد الذكي</string>
+    <string name="app_subtitle">تأسيس البنية التقنية ونظام الإرشاد البصري</string>
+
+    <!-- Bottom Navigation -->
+    <string name="nav_home">الرئيسية</string>
+    <string name="nav_current_task">المهمة الحالية</string>
+    <string name="nav_history">السجل</string>
+    <string name="nav_settings">الإعدادات</string>
+
+    <!-- Home Screen -->
+    <string name="home_greeting_title">مرحباً بك في المساعد الذكي</string>
+    <string name="home_greeting_subtitle">اكتب ما تريد تنفيذه على هاتفك لتحويله إلى خطوات إرشادية واضحة.</string>
+    <string name="request_input_label">اكتب طلبك باللغة العربية</string>
+    <string name="request_input_placeholder">مثال: أريد ضبط المنبه اليومي أو تفعيل توفير الطاقة…</string>
+    <string name="send_request_button">إرسال الطلب</string>
+    <string name="architecture_notice_title">حالة محرك الذكاء الاصطناعي (المرحلة التأسيسية)</string>
+    <string name="architecture_notice_body">محرك التخطيط بالذكاء الاصطناعي مفصول ومجهّز للربط في المرحلة القادمة. عند إرسال طلب الآن يتم حفظه في قاعدة البيانات المحلية ويمكنك إدارة حالته أو إضافة خطوات يدوياً لاختبار نظام الإرشاد البصري.</string>
+    <string name="emergency_stop_assistant">إيقاف المساعد فوراً</string>
+    <string name="active_guidance_banner_title">جلسة الإرشاد العائم نشطة الآن</string>
+    <string name="active_guidance_banner_preview_title">معاينة الإرشاد داخل التطبيق نشطة</string>
+    <string name="active_guidance_banner_subtitle">يمكنك إيقاف المؤشر العائم في أي لحظة من هنا أو من الإشعار أو من البطاقة العائمة.</string>
+    <string name="active_guidance_banner_preview_subtitle">الإرشاد يعمل حالياً داخل التطبيق فقط لأن إذن الظهور فوق التطبيقات غير مفعّل.</string>
+
+    <!-- System Readiness -->
+    <string name="readiness_title">جاهزية نظام الإرشاد</string>
+    <string name="overlay_permission_title">إذن الظهور فوق التطبيقات</string>
+    <string name="accessibility_service_title">خدمة إمكانية الوصول</string>
+    <string name="status_enabled">مفعّل</string>
+    <string name="status_disabled">غير مفعّل</string>
+    <string name="action_review_enable">توضيح وتفعيل</string>
+
+    <!-- Current Task & Steps Screen -->
+    <string name="current_task_title">المهمة الحالية</string>
+    <string name="no_active_task_title">لا توجد مهمة محددة حالياً</string>
+    <string name="no_active_task_body">أرسل طلباً جديداً من الشاشة الرئيسية أو اختر مهمة من سجل المهام لبدء متابعة خطواتها.</string>
+    <string name="go_to_home_button">الانتقال للرئيسية</string>
+    <string name="task_steps_section_title">الخطوات المطلوبة بالترتيب</string>
+    <string name="no_steps_title">لا توجد خطوات مضافة لهذه المهمة بعد</string>
+    <string name="no_steps_body">لم تتولد خطوات تلقائياً بعد (مثلاً بسبب انقطاع الإنترنت أو تعذر الاتصال). يمكنك إعادة المحاولة بالذكاء الاصطناعي أو إضافة خطوات يدوياً.</string>
+    <string name="retry_ai_plan_button">إعادة تحليل الطلب بالذكاء الاصطناعي</string>
+    <string name="add_manual_step_button">إضافة خطوة يدوياً</string>
+    <string name="step_title_label">عنوان الخطوة</string>
+    <string name="step_description_label">الشرح الكتابي للمستخدم</string>
+    <string name="step_target_hint_label">وصف العنصر المستهدف (اختياري)</string>
+    <string name="save_step_button">حفظ الخطوة</string>
+    <string name="cancel_button">إلغاء</string>
+
+    <!-- Task Statuses -->
+    <string name="task_status_awaiting_ai">بانتظار تحليل الذكاء الاصطناعي</string>
+    <string name="task_status_ready">جاهزة للتنفيذ</string>
+    <string name="task_status_in_progress">قيد التنفيذ</string>
+    <string name="task_status_paused">متوقفة مؤقتاً</string>
+    <string name="task_status_completed">مكتملة</string>
+    <string name="task_status_cancelled">ملغاة</string>
+
+    <!-- Task Controls & Guidance Methods -->
+    <string name="guidance_methods_title">وسائل الإرشاد</string>
+    <string name="start_floating_guidance">المؤشر العائم (سهم وحلقة)</string>
+    <string name="stop_floating_guidance">إيقاف الإرشاد العائم</string>
+    <string name="combined_guidance_button">السهم + المساعد الكتابي معاً</string>
+    <string name="written_guide_button">المساعد الكتابي</string>
+    <string name="guidance_mode_settings_link">إعدادات استخراج العناصر والهدف</string>
+    <string name="mark_task_completed">إنهاء كمكتملة</string>
+    <string name="mark_task_paused">إيقاف مؤقت</string>
+    <string name="resume_task">متابعة المهمة</string>
+    <string name="cancel_task">إلغاء المهمة</string>
+
+    <!-- Step Controls -->
+    <string name="step_number_format">الخطوة %1$d من %2$d</string>
+    <string name="step_status_pending">قيد الانتظار</string>
+    <string name="step_status_active">الخطوة الحالية</string>
+    <string name="step_status_completed">منجزة</string>
+    <string name="step_status_skipped">متجاوزة</string>
+
+    <!-- Overlay / Guidance Controls -->
+    <string name="guidance_next">التالي</string>
+    <string name="guidance_previous">السابق</string>
+    <string name="guidance_stop">إيقاف الإرشاد</string>
+    <string name="guidance_more_info">اشرح أكثر</string>
+    <string name="guidance_option_not_found">لم أجد هذا الخيار</string>
+    <string name="floating_minimize_button">تصغير</string>
+    <string name="floating_minimize_desc">تصغير نافذة المساعد الكتابي</string>
+    <string name="floating_expand_button">تكبير</string>
+    <string name="floating_close_desc">إغلاق نافذة المساعد الكتابي</string>
+    <string name="floating_mode_written_badge">المساعد الكتابي</string>
+    <string name="floating_mode_pointer_badge">السهم والحلقة</string>
+    <string name="floating_mode_combined_badge">الكتابي + السهم</string>
+    <string name="screen_evaluating_label">جارٍ فحص عناصر الشاشة الحالية…</string>
+    <string name="matched_element_format">تمت مطابقة العنصر: «%1$s»</string>
+    <string name="loading_ai_guidance">جارٍ تجهيز الإرشاد بالذكاء الاصطناعي…</string>
+    <string name="planning_task_loading">جارٍ تحليل الطلب وتجهيز الخطوات…</string>
+    <string name="guidance_ai_unavailable_note">ميزة الشرح الإضافي بالذكاء الاصطناعي ستتوفر بعد ربط محرك الذكاء الاصطناعي.</string>
+    <string name="guidance_preview_title">معاينة بطاقة الإرشاد داخل التطبيق</string>
+    <string name="guidance_overlay_notification_channel">تحكم الإرشاد العائم</string>
+    <string name="guidance_overlay_notification_title">الإرشاد الذكي نشط</string>
+    <string name="guidance_overlay_notification_text">المساعد العائم يعمل فوق الشاشة. اضغط إيقاف لإغلاقه فوراً.</string>
+
+    <!-- History Screen -->
+    <string name="history_title">سجل المهام السابقة</string>
+    <string name="history_empty_title">سجل المهام فارغ</string>
+    <string name="history_empty_body">ستظهر هنا جميع الطلبات والمهام التي تنشئها مع حالتها وعدد خطواتها.</string>
+    <string name="filter_all">الكل</string>
+    <string name="filter_active">النشطة</string>
+    <string name="filter_completed">المكتملة</string>
+    <string name="open_task_button">عرض المهمة</string>
+    <string name="delete_task_button">حذف</string>
+    <string name="steps_count_format">%1$d خطوات</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_title">إعدادات المساعد</string>
+    <string name="settings_permissions_section">الأذونات والشفافية</string>
+    <string name="settings_overlay_desc">يسمح بعرض السهم العائم والدائرة المضيئة وبطاقة الشرح فوق التطبيقات الأخرى دون جمع أي بيانات.</string>
+    <string name="settings_accessibility_desc">تُستخدم عند تشغيل الإرشاد لقراءة أسماء الأزرار الظاهرة ومواقعها على الشاشة ومطابقة الخطوة الحالية، مع تجاهل كلمات المرور والحقول الحساسة تماماً.</string>
+    <string name="settings_guidance_section">إعدادات العرض والإرشاد</string>
+    <string name="settings_enable_screen_extraction">استخراج عناصر الشاشة</string>
+    <string name="settings_enable_screen_extraction_desc">يقرأ أسماء الأزرار الظاهرة لمطابقة التعليمات بدون قراءة كلمات المرور أو الحقول السرية.</string>
+    <string name="settings_auto_target_selection">اختيار الهدف التلقائي</string>
+    <string name="settings_auto_target_selection_desc">يحدّد موضع الزر المطابق تلقائياً لتوجيه السهم والدائرة المضيئة.</string>
+    <string name="settings_show_highlight_ring">إظهار الدائرة المضيئة</string>
+    <string name="settings_animate_arrow">تحريك السهم العائم</string>
+    <string name="settings_highlight_color_label">لون التمييز العائم</string>
+    <string name="settings_future_modules_section">وحدات جاهزة للتوسع مستقبلاً</string>
+    <string name="settings_ai_gateway_label">بوابة الذكاء الاصطناعي (TaskPlannerGateway)</string>
+    <string name="settings_smart_browser_label">وحدة المتصفح الذكي (SmartBrowserPort)</string>
+    <string name="settings_automation_label">وحدة التحكم الآلي (AutomationExecutorPort)</string>
+    <string name="module_status_ready_interface">بنية جاهزة للربط</string>
+    <string name="settings_privacy_section">الخصوصية والأمان</string>
+    <string name="settings_privacy_summary">تُحفظ المهام محلياً على جهازك فقط. عند تحليل طلب أو تشغيل الإرشاد الذكي تُرسل صيغة الطلب وتسميات الأزرار غير الحساسة إلى Firebase AI Logic (Gemini) لتوليد الخطوات، ولا تتم قراءة كلمات المرور أو النصوص المكتوبة في حقول الإدخال أبداً، ويمكنك تعطيل استخراج العناصر أو حذف السجل في أي وقت.</string>
+    <string name="clear_history_button">مسح سجل المهام بالكامل</string>
+
+    <!-- Permission Rationale Dialogs -->
+    <string name="overlay_rationale_title">لماذا نحتاج إذن الظهور فوق التطبيقات؟</string>
+    <string name="overlay_rationale_body">يُستخدم هذا الإذن حصراً لعرض السهم العائم والدائرة المضيئة وبطاقة الشرح الكتابية فوق شاشة الهاتف لإرشادك خطوة بخطوة. يمكنك إيقاف الإرشاد أو سحب الإذن في أي وقت.</string>
+    <string name="accessibility_rationale_title">لماذا نستخدم خدمة إمكانية الوصول؟</string>
+    <string name="accessibility_rationale_body">تُهيأ هذه الخدمة للتعرف لاحقاً على مواضع الأزرار الظاهرة على الشاشة لتوجيه السهم نحوها بدقة. التطبيق يتجاهل حقول كلمات المرور تماماً ولا يجمع أو يرسل بياناتك الشخصية.</string>
+    <string name="proceed_to_system_settings">الانتقال إلى إعدادات النظام</string>
+    <string name="notifications_rationale_title">إشعار التحكم السريع</string>
+    <string name="notifications_rationale_body">يتيح إشعار الإرشاد إبقاء زر إيقاف المساعد متاحاً لك دائماً من شريط الإشعارات أثناء تنقلك بين التطبيقات.</string>
+    <string name="allow_notifications_button">السماح بالإشعارات</string>
+
+    <!-- Accessibility Service Metadata -->
+    <string name="accessibility_service_label">المساعد الذكي - محرك الإرشاد</string>
+    <string name="accessibility_service_description">يُستخدم لتحديد مواقع عناصر الواجهة على الشاشة وتوجيه السهم العائم نحوها بناءً على طلب المستخدم فقط، مع تجاهل حقول كلمات المرور بالكامل.</string>
+
+    <!-- Toast / Feedback Messages -->
+    <string name="feedback_empty_request">يرجى كتابة طلبك أولاً.</string>
+    <string name="feedback_task_saved_no_ai">تم حفظ الطلب في سجل المهام. محرك الذكاء الاصطناعي غير متصل بعد؛ يمكنك إضافة خطوات يدوياً لاختبار الإرشاد.</string>
+    <string name="feedback_overlay_permission_required">يلزم تفعيل إذن الظهور فوق التطبيقات أولاً.</string>
+    <string name="feedback_no_steps_for_guidance">أضف خطوة واحدة على الأقل قبل تشغيل الإرشاد العائم.</string>
+</resources>

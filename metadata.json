@@ -1,0 +1,6 @@
+{
+  "name": "المساعد الذكي",
+  "description": "مساعد شخصي باللغة العربية لتحويل الطلبات إلى خطوات عملية وإرشاد المستخدم بصرياً فوق الشاشة.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
