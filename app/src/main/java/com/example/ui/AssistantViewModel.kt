@@ -166,6 +166,14 @@ class AssistantViewModel(
         requestInput.value = newValue
     }
 
+    fun submitSuggestedRequest(suggestion: String) {
+        if (isPlanningTask.value) return
+        val clean = suggestion.trim()
+        if (clean.isEmpty()) return
+        requestInput.value = clean
+        submitRequest()
+    }
+
     fun submitRequest() {
         if (isPlanningTask.value) return
         val text = requestInput.value.trim()

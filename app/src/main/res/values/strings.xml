@@ -15,6 +15,63 @@
     <string name="request_input_label">اكتب طلبك باللغة العربية</string>
     <string name="request_input_placeholder">مثال: أريد ضبط المنبه اليومي أو تفعيل توفير الطاقة…</string>
     <string name="send_request_button">إرسال الطلب</string>
+    <string name="suggestions_button">اقتراحات وما يقدمه التطبيق</string>
+    <string name="suggestions_sheet_title">ماذا يستطيع المساعد الذكي فعله؟</string>
+    <string name="suggestions_sheet_subtitle">تعرّف على قدرات المساعد أو اضغط مباشرة على أي حاجة في الأسفل ليبدأ بتجهيز خطواتها وتنفيذ الإرشاد لك فوراً.</string>
+    <string name="suggestions_capabilities_header">قدرات المساعد لمساعدتك</string>
+    <string name="cap_ai_steps_title">تحويل طلبك إلى خطوات واضحة</string>
+    <string name="cap_ai_steps_desc">اكتب ما تريد بالعربية فيحلله الذكاء الاصطناعي إلى خطوات عملية مرتبة خطوة بخطوة.</string>
+    <string name="cap_written_guide_title">المساعد الكتابي العائم</string>
+    <string name="cap_written_guide_desc">نافذة صغيرة فوق التطبيقات تعرض الخطوة الحالية مع أزرار: التالي، اشرح أكثر، ولم أجد هذا الخيار.</string>
+    <string name="cap_visual_pointer_title">السهم والدائرة المضيئة</string>
+    <string name="cap_visual_pointer_desc">يشير تلقائياً إلى موضع الزر المطلوب على الشاشة أثناء تنقلك بين التطبيقات.</string>
+    <string name="cap_privacy_adapt_title">تحديث ذكي مع احترام الخصوصية</string>
+    <string name="cap_privacy_adapt_desc">يعيد تقييم الخطوة عند تغير الشاشة مع تجاهل كلمات المرور والحقول السرية تماماً.</string>
+    <string name="suggestions_list_header">اختر ما تحتاجه واضغط عليه ليبدأ التطبيق بعمله:</string>
+    <string name="suggestion_tap_to_start">تنفيذ الآن</string>
+    <string name="suggestions_close_button">إغلاق</string>
+
+    <!-- Categorized Ready Suggestions -->
+    <string name="sugg_cat_device">إعدادات الهاتف اليومية</string>
+    <string name="sugg_cat_apps">التطبيقات والإنترنت</string>
+    <string name="sugg_cat_privacy">الأمان والخصوصية</string>
+
+    <string name="sugg_battery_title">توفير شحن البطارية</string>
+    <string name="sugg_battery_desc">تفعيل وضع توفير الطاقة وتقليل استهلاك الخلفية.</string>
+    <string name="sugg_battery_prompt">أريد تفعيل وضع توفير البطارية وتقليل استهلاك التطبيقات في الخلفية</string>
+
+    <string name="sugg_alarm_title">ضبط منبه يومي</string>
+    <string name="sugg_alarm_desc">فتح الساعة وضبط منبه متكرر واختيار نغمة التنبيه.</string>
+    <string name="sugg_alarm_prompt">أريد ضبط منبه يومي جديد وتخصيص نغمة التنبيه</string>
+
+    <string name="sugg_wifi_title">الاتصال بشبكة Wi-Fi</string>
+    <string name="sugg_wifi_desc">الدخول لإعدادات الشبكة أو تفعيل نقطة الاتصال.</string>
+    <string name="sugg_wifi_prompt">أريد الاتصال بشبكة Wi-Fi أو إدارة نقطة الاتصال على الهاتف</string>
+
+    <string name="sugg_display_title">تكبير الخط والوضع الليلي</string>
+    <string name="sugg_display_desc">جعل النصوص أوضح وتفعيل المظهر الداكن لراحة العين.</string>
+    <string name="sugg_display_prompt">أريد تكبير حجم الخط وتفعيل الوضع الليلي لراحة العين</string>
+
+    <string name="sugg_mymaps_title">استيراد ملف KML في Google My Maps</string>
+    <string name="sugg_mymaps_desc">فتح المتصفح والدخول للخريطة وإضافة ملف KML خطوة بخطوة.</string>
+    <string name="sugg_mymaps_prompt">أريد الدخول إلى Google My Maps وإضافة ملف KML</string>
+
+    <string name="sugg_notifications_title">إدارة إشعارات التطبيقات</string>
+    <string name="sugg_notifications_desc">إيقاف أو تخصيص إشعارات تطبيق مزعج على الهاتف.</string>
+    <string name="sugg_notifications_prompt">أريد التحكم في إشعارات أحد التطبيقات وإيقاف التنبيهات غير المهمة</string>
+
+    <string name="sugg_storage_title">تنظيف مساحة التخزين</string>
+    <string name="sugg_storage_desc">فحص المساحة الممتلئة وحذف الملفات المؤقتة بأمان.</string>
+    <string name="sugg_storage_prompt">أريد فحص مساحة التخزين وتنظيف الملفات غير الضرورية بأمان</string>
+
+    <string name="sugg_permissions_title">مراجعة أذونات التطبيقات</string>
+    <string name="sugg_permissions_desc">التحقق من التطبيقات التي تصل للموقع أو الكاميرا أو الميكروفون.</string>
+    <string name="sugg_permissions_prompt">أريد مراجعة أذونات التطبيقات الحساسة مثل الموقع والكاميرا</string>
+
+    <string name="sugg_lock_title">تأمين قفل الشاشة والبصمة</string>
+    <string name="sugg_lock_desc">إضافة البصمة أو تقوية رمز قفل الهاتف لحماية بياناتك.</string>
+    <string name="sugg_lock_prompt">أريد تفعيل قفل الشاشة بالبصمة أو تغيير رمز الحماية</string>
+
     <string name="architecture_notice_title">حالة محرك الذكاء الاصطناعي (المرحلة التأسيسية)</string>
     <string name="architecture_notice_body">محرك التخطيط بالذكاء الاصطناعي مفصول ومجهّز للربط في المرحلة القادمة. عند إرسال طلب الآن يتم حفظه في قاعدة البيانات المحلية ويمكنك إدارة حالته أو إضافة خطوات يدوياً لاختبار نظام الإرشاد البصري.</string>
     <string name="emergency_stop_assistant">إيقاف المساعد فوراً</string>

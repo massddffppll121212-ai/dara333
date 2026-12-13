@@ -22,6 +22,7 @@ import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Layers
+import androidx.compose.material.icons.filled.TipsAndUpdates
 import androidx.compose.material.icons.filled.WarningAmber
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -35,6 +36,10 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
@@ -45,6 +50,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.ui.AssistantUiState
+import com.example.ui.components.SuggestionsCapabilitiesSheet
 import com.example.ui.components.TaskStatusBadge
 import com.example.ui.theme.EmeraldContainer
 import com.example.ui.theme.EmeraldSuccess
@@ -54,11 +60,13 @@ fun HomeScreen(
     uiState: AssistantUiState,
     onRequestChanged: (String) -> Unit,
     onSubmitRequest: () -> Unit,
+    onSelectSuggestion: (String) -> Unit = {},
     onOpenCurrentTask: () -> Unit,
     onRequestOverlayRationale: () -> Unit,
     onRequestAccessibilityRationale: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    var showSuggestionsSheet by remember { mutableStateOf(false) }
     Box(
         modifier = modifier.fillMaxSize(),
         contentAlignment = Alignment.TopCenter
@@ -167,6 +175,26 @@ fun HomeScreen(
                                 style = MaterialTheme.typography.labelLarge
                             )
                         }
+                    }
+
+                    FilledTonalButton(
+                        onClick = { showSuggestionsSheet = true },
+                        enabled = !uiState.isPlanningTask,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .minimumInteractiveComponentSize()
+                            .testTag("suggestions_button")
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.TipsAndUpdates,
+                            contentDescription = stringResource(R.string.suggestions_button),
+                            modifier = Modifier.size(20.dp)
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            text = stringResource(R.string.suggestions_button),
+                            style = MaterialTheme.typography.labelLarge
+                        )
                     }
                 }
             }
@@ -279,6 +307,17 @@ fun HomeScreen(
                 }
             }
         }
+    }
+
+    if (showSuggestionsSheet) {
+        SuggestionsCapabilitiesSheet(
+            isPlanningTask = uiState.isPlanningTask,
+            onSelectSuggestion = { prompt ->
+                showSuggestionsSheet = false
+                onSelectSuggestion(prompt)
+            },
+            onDismiss = { showSuggestionsSheet = false }
+        )
     }
 }
 

@@ -247,6 +247,7 @@ fun SmartAssistantApp(
                                     uiState = uiState,
                                     onRequestChanged = viewModel::onRequestInputChanged,
                                     onSubmitRequest = viewModel::submitRequest,
+                                    onSelectSuggestion = viewModel::submitSuggestedRequest,
                                     onOpenCurrentTask = {
                                         navigateTo(AssistantRoutes.ROUTE_CURRENT_TASK)
                                     },

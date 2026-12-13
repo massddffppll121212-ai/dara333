@@ -329,6 +329,49 @@ class SmartAssistantUiTest {
         composeRule.onNodeWithTag("written_guide_button").assertIsDisplayed()
     }
 
+    @Test
+    fun suggestionsButton_showsCapabilities_andTappingSuggestionLaunchesTask() {
+        var plannedPrompt: String? = null
+        MutableTestPlannerGateway.delegate = object : TaskPlannerGateway {
+            override val isConfigured: Boolean = true
+            override suspend fun planTask(userRequest: String): TaskPlanResult {
+                plannedPrompt = userRequest
+                return TaskPlanResult.Success(
+                    listOf(
+                        PlannedStepDraft("افتح البطارية", "انتقل إلى قسم البطارية في الإعدادات", "البطارية"),
+                        PlannedStepDraft("فعّل توفير الطاقة", "فعّل مفتاح وضع توفير البطارية", "توفير الطاقة")
+                    )
+                )
+            }
+
+            override suspend fun requestExtraExplanation(taskRequest: String, step: TaskStep) =
+                ExtraExplanationResult.Success("شرح إضافي")
+        }
+
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag("suggestions_button")
+            .performScrollTo()
+            .assertIsDisplayed()
+            .performClick()
+
+        composeRule.waitUntil(timeoutMillis = 5_000L) {
+            composeRule.onAllNodes(hasTestTag("suggestions_sheet")).fetchSemanticsNodes().isNotEmpty()
+        }
+        composeRule.onNodeWithText("ماذا يستطيع المساعد الذكي فعله؟").assertIsDisplayed()
+        composeRule.onNodeWithTag("suggestions_list")
+            .performScrollToNode(hasTestTag("suggestion_item_0"))
+        composeRule.onNodeWithTag("suggestion_item_0").assertIsDisplayed().performClick()
+
+        composeRule.waitUntil(timeoutMillis = 5_000L) {
+            plannedPrompt != null &&
+                composeRule.onAllNodes(hasTestTag("current_task_list")).fetchSemanticsNodes().isNotEmpty()
+        }
+        assertTrueCompat(plannedPrompt!!.contains("البطارية"))
+        composeRule.onNodeWithTag("current_task_list")
+            .performScrollToNode(hasText("افتح البطارية"))
+        composeRule.onNodeWithText("افتح البطارية").assertIsDisplayed()
+    }
+
     private fun assertTrueCompat(condition: Boolean) {
         org.junit.Assert.assertTrue(condition)
     }
