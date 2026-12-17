@@ -16,9 +16,17 @@ data class PlannedStepDraft(
 )
 
 sealed interface TaskPlanResult {
-    data class Success(val drafts: List<PlannedStepDraft>) : TaskPlanResult
+    data class Success(
+        val drafts: List<PlannedStepDraft>,
+        val replySummary: String? = null
+    ) : TaskPlanResult
     data class NotConfigured(val message: String) : TaskPlanResult
     data class Error(val message: String) : TaskPlanResult
+}
+
+sealed interface ConnectionTestResult {
+    data class Success(val replyText: String) : ConnectionTestResult
+    data class Failure(val reason: String) : ConnectionTestResult
 }
 
 sealed interface ExtraExplanationResult {
@@ -74,7 +82,7 @@ interface TaskPlannerGateway {
         visibleElements: List<ScreenElementSnapshot>,
         screenPackage: String?
     ): StepEvaluationResult = StepEvaluationResult.NotConfigured(
-        "محرك الذكاء الاصطناعي غير متصل لإعادة تقييم الشاشة."
+        "أدخل مفتاح Gemini في الإعدادات لإعادة تقييم الشاشة."
     )
 
     suspend fun reportOptionNotFound(
@@ -83,8 +91,16 @@ interface TaskPlannerGateway {
         visibleElements: List<ScreenElementSnapshot>,
         screenPackage: String?
     ): OptionNotFoundResult = OptionNotFoundResult.NotConfigured(
-        "محرك الذكاء الاصطناعي غير متصل لاقتراح بديل عند عدم العثور على الخيار."
+        "أدخل مفتاح Gemini في الإعدادات أولاً لاقتراح بديل عند عدم العثور على الخيار."
     )
+
+    suspend fun testConnection(overrideApiKey: String? = null): ConnectionTestResult {
+        return if (isConfigured) {
+            ConnectionTestResult.Success("متصل ✅")
+        } else {
+            ConnectionTestResult.Failure("أدخل مفتاح Gemini في الإعدادات أولاً")
+        }
+    }
 }
 
 class UnconfiguredAiPlannerGateway : TaskPlannerGateway {
@@ -92,7 +108,7 @@ class UnconfiguredAiPlannerGateway : TaskPlannerGateway {
 
     override suspend fun planTask(userRequest: String): TaskPlanResult {
         return TaskPlanResult.NotConfigured(
-            "محرك تحليل الذكاء الاصطناعي غير متصل."
+            "أدخل مفتاح Gemini في الإعدادات أولاً (محرك التحليل غير متصل)."
         )
     }
 
@@ -101,7 +117,7 @@ class UnconfiguredAiPlannerGateway : TaskPlannerGateway {
         step: TaskStep
     ): ExtraExplanationResult {
         return ExtraExplanationResult.NotConfigured(
-            "ميزة الشرح الإضافي بالذكاء الاصطناعي غير متصلة."
+            "ميزة الشرح الإضافي غير متصلة — أدخل مفتاح Gemini في الإعدادات أولاً."
         )
     }
 }

@@ -63,13 +63,23 @@ import com.example.ui.theme.EmeraldSuccess
 @Composable
 fun TaskStatusBadge(
     status: TaskStatus,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    isAiConfigured: Boolean = true,
+    hasErrorNote: Boolean = false
 ) {
     val (label, containerColor, contentColor) = when (status) {
         TaskStatus.AWAITING_AI_PLAN -> Triple(
-            stringResource(R.string.task_status_awaiting_ai),
-            MaterialTheme.colorScheme.tertiaryContainer,
-            MaterialTheme.colorScheme.onTertiaryContainer
+            stringResource(
+                when {
+                    !isAiConfigured -> R.string.task_status_missing_gemini_key
+                    hasErrorNote -> R.string.task_status_ai_failed
+                    else -> R.string.task_status_awaiting_ai
+                }
+            ),
+            if (hasErrorNote || !isAiConfigured) MaterialTheme.colorScheme.errorContainer
+            else MaterialTheme.colorScheme.tertiaryContainer,
+            if (hasErrorNote || !isAiConfigured) MaterialTheme.colorScheme.onErrorContainer
+            else MaterialTheme.colorScheme.onTertiaryContainer
         )
         TaskStatus.READY -> Triple(
             stringResource(R.string.task_status_ready),

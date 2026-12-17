@@ -62,6 +62,7 @@ fun HomeScreen(
     onSubmitRequest: () -> Unit,
     onSelectSuggestion: (String) -> Unit = {},
     onOpenCurrentTask: () -> Unit,
+    onOpenSettings: () -> Unit = {},
     onRequestOverlayRationale: () -> Unit,
     onRequestAccessibilityRationale: () -> Unit,
     modifier: Modifier = Modifier
@@ -107,7 +108,11 @@ fun HomeScreen(
                             )
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
-                                text = stringResource(R.string.home_greeting_title),
+                                text = if (uiState.settings.localUserName.isNotBlank()) {
+                                    "مرحباً، ${uiState.settings.localUserName}"
+                                } else {
+                                    stringResource(R.string.home_greeting_title)
+                                },
                                 style = MaterialTheme.typography.titleLarge,
                                 color = MaterialTheme.colorScheme.onPrimary,
                                 fontWeight = FontWeight.Bold
@@ -218,7 +223,7 @@ fun HomeScreen(
                             tint = MaterialTheme.colorScheme.tertiary,
                             modifier = Modifier.size(22.dp)
                         )
-                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             Text(
                                 text = stringResource(R.string.architecture_notice_title),
                                 style = MaterialTheme.typography.titleSmall,
@@ -229,6 +234,14 @@ fun HomeScreen(
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
+                            FilledTonalButton(
+                                onClick = onOpenSettings,
+                                modifier = Modifier
+                                    .minimumInteractiveComponentSize()
+                                    .testTag("home_open_settings_button")
+                            ) {
+                                Text(stringResource(R.string.open_settings_button))
+                            }
                         }
                     }
                 }
@@ -256,12 +269,40 @@ fun HomeScreen(
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.SemiBold
                             )
-                            TaskStatusBadge(status = activeTask.status)
+                            TaskStatusBadge(
+                                status = activeTask.status,
+                                isAiConfigured = uiState.isAiConfigured,
+                                hasErrorNote = !activeTask.aiStatusNote.isNullOrBlank() && activeTask.steps.isEmpty()
+                            )
                         }
                         Text(
                             text = activeTask.userRequest,
                             style = MaterialTheme.typography.bodyMedium
                         )
+                        if (!activeTask.aiStatusNote.isNullOrBlank()) {
+                            Surface(
+                                shape = MaterialTheme.shapes.medium,
+                                color = if (activeTask.steps.isEmpty()) {
+                                    MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.7f)
+                                } else {
+                                    MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f)
+                                },
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Text(
+                                    text = activeTask.aiStatusNote,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = if (activeTask.steps.isEmpty()) {
+                                        MaterialTheme.colorScheme.onErrorContainer
+                                    } else {
+                                        MaterialTheme.colorScheme.onSurface
+                                    },
+                                    modifier = Modifier
+                                        .padding(10.dp)
+                                        .testTag("home_gemini_reply_bubble")
+                                )
+                            }
+                        }
                         FilledTonalButton(
                             onClick = onOpenCurrentTask,
                             modifier = Modifier

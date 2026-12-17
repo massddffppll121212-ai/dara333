@@ -136,6 +136,7 @@ fun HistoryScreen(
                     items(uiState.filteredTasks, key = { it.id }) { task ->
                         HistoryTaskCard(
                             task = task,
+                            isAiConfigured = uiState.isAiConfigured,
                             formattedDate = dateFormat.format(Date(task.updatedAtMillis)),
                             onOpen = { onOpenTask(task.id) },
                             onDelete = { onDeleteTask(task.id) }
@@ -151,6 +152,7 @@ fun HistoryScreen(
 @Composable
 private fun HistoryTaskCard(
     task: AssistantTask,
+    isAiConfigured: Boolean,
     formattedDate: String,
     onOpen: () -> Unit,
     onDelete: () -> Unit
@@ -171,7 +173,11 @@ private fun HistoryTaskCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                TaskStatusBadge(status = task.status)
+                TaskStatusBadge(
+                    status = task.status,
+                    isAiConfigured = isAiConfigured,
+                    hasErrorNote = !task.aiStatusNote.isNullOrBlank() && task.steps.isEmpty()
+                )
                 Text(
                     text = formattedDate,
                     style = MaterialTheme.typography.bodySmall,

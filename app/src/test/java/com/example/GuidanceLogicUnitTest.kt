@@ -1,6 +1,6 @@
 package com.example
 
-import com.example.ai.FirebaseAiPlannerGateway
+import com.example.ai.DirectGeminiPlannerGateway
 import com.example.domain.model.AssistantTask
 import com.example.domain.model.GuidanceSessionState
 import com.example.domain.model.StepStatus
@@ -138,33 +138,33 @@ class GuidanceLogicUnitTest {
             )
         )
 
-        val sanitized = FirebaseAiPlannerGateway.sanitizeElements(visible)
+        val sanitized = DirectGeminiPlannerGateway.sanitizeElements(visible)
         assertEquals(1, sanitized.size)
         assertEquals("استيراد", sanitized.first().text)
 
         // Real visible label and resource ID pass verification
         assertEquals(
             "استيراد",
-            FirebaseAiPlannerGateway.verifyLabelExistsInElements("استيراد", sanitized)
+            DirectGeminiPlannerGateway.verifyLabelExistsInElements("استيراد", sanitized)
         )
         assertEquals(
             "import_kml_btn",
-            FirebaseAiPlannerGateway.verifyLabelExistsInElements("import_kml_btn", sanitized)
+            DirectGeminiPlannerGateway.verifyLabelExistsInElements("import_kml_btn", sanitized)
         )
         assertEquals(
             "استير",
-            FirebaseAiPlannerGateway.verifyLabelExistsInElements("استير", sanitized)
+            DirectGeminiPlannerGateway.verifyLabelExistsInElements("استير", sanitized)
         )
         // Very short (<3 chars) partial strings must be rejected to avoid false positives
         assertNull(
-            FirebaseAiPlannerGateway.verifyLabelExistsInElements("اس", sanitized)
+            DirectGeminiPlannerGateway.verifyLabelExistsInElements("اس", sanitized)
         )
         assertNull(
-            FirebaseAiPlannerGateway.verifyLabelExistsInElements("ز", sanitized)
+            DirectGeminiPlannerGateway.verifyLabelExistsInElements("ز", sanitized)
         )
         // Hallucinated button label not present on screen is strictly rejected
         assertNull(
-            FirebaseAiPlannerGateway.verifyLabelExistsInElements("زر سحري غير موجود", sanitized)
+            DirectGeminiPlannerGateway.verifyLabelExistsInElements("زر سحري غير موجود", sanitized)
         )
     }
 }

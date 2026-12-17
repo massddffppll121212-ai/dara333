@@ -72,8 +72,9 @@
     <string name="sugg_lock_desc">إضافة البصمة أو تقوية رمز قفل الهاتف لحماية بياناتك.</string>
     <string name="sugg_lock_prompt">أريد تفعيل قفل الشاشة بالبصمة أو تغيير رمز الحماية</string>
 
-    <string name="architecture_notice_title">حالة محرك الذكاء الاصطناعي (المرحلة التأسيسية)</string>
-    <string name="architecture_notice_body">محرك التخطيط بالذكاء الاصطناعي مفصول ومجهّز للربط في المرحلة القادمة. عند إرسال طلب الآن يتم حفظه في قاعدة البيانات المحلية ويمكنك إدارة حالته أو إضافة خطوات يدوياً لاختبار نظام الإرشاد البصري.</string>
+    <string name="architecture_notice_title">أدخل مفتاح Gemini في الإعدادات أولاً</string>
+    <string name="architecture_notice_body">لم يتم إدخال مفتاح Gemini بعد. أدخل مفتاح Gemini في الإعدادات أولاً لتفعيل التحليل الذكي وتوليد الخطوات مباشرة من الجهاز، أو أضف خطواتك يدوياً.</string>
+    <string name="open_settings_button">فتح الإعدادات</string>
     <string name="emergency_stop_assistant">إيقاف المساعد فوراً</string>
     <string name="active_guidance_banner_title">جلسة الإرشاد العائم نشطة الآن</string>
     <string name="active_guidance_banner_preview_title">معاينة الإرشاد داخل التطبيق نشطة</string>
@@ -95,7 +96,7 @@
     <string name="go_to_home_button">الانتقال للرئيسية</string>
     <string name="task_steps_section_title">الخطوات المطلوبة بالترتيب</string>
     <string name="no_steps_title">لا توجد خطوات مضافة لهذه المهمة بعد</string>
-    <string name="no_steps_body">لم تتولد خطوات تلقائياً بعد (مثلاً بسبب انقطاع الإنترنت أو تعذر الاتصال). يمكنك إعادة المحاولة بالذكاء الاصطناعي أو إضافة خطوات يدوياً.</string>
+    <string name="no_steps_body">لم تتولد خطوات تلقائياً بعد. أدخل مفتاح Gemini في الإعدادات أو أعد المحاولة بالذكاء الاصطناعي أو أضف خطوات يدوياً.</string>
     <string name="retry_ai_plan_button">إعادة تحليل الطلب بالذكاء الاصطناعي</string>
     <string name="add_manual_step_button">إضافة خطوة يدوياً</string>
     <string name="step_title_label">عنوان الخطوة</string>
@@ -106,6 +107,8 @@
 
     <!-- Task Statuses -->
     <string name="task_status_awaiting_ai">بانتظار تحليل الذكاء الاصطناعي</string>
+    <string name="task_status_missing_gemini_key">أدخل مفتاح Gemini في الإعدادات أولاً</string>
+    <string name="task_status_ai_failed">تعذر التحليل</string>
     <string name="task_status_ready">جاهزة للتنفيذ</string>
     <string name="task_status_in_progress">قيد التنفيذ</string>
     <string name="task_status_paused">متوقفة مؤقتاً</string>
@@ -148,7 +151,7 @@
     <string name="matched_element_format">تمت مطابقة العنصر: «%1$s»</string>
     <string name="loading_ai_guidance">جارٍ تجهيز الإرشاد بالذكاء الاصطناعي…</string>
     <string name="planning_task_loading">جارٍ تحليل الطلب وتجهيز الخطوات…</string>
-    <string name="guidance_ai_unavailable_note">ميزة الشرح الإضافي بالذكاء الاصطناعي ستتوفر بعد ربط محرك الذكاء الاصطناعي.</string>
+    <string name="guidance_ai_unavailable_note">أدخل مفتاح Gemini في الإعدادات أولاً لتفعيل الشرح الإضافي.</string>
     <string name="guidance_preview_title">معاينة بطاقة الإرشاد داخل التطبيق</string>
     <string name="guidance_overlay_notification_channel">تحكم الإرشاد العائم</string>
     <string name="guidance_overlay_notification_title">الإرشاد الذكي نشط</string>
@@ -183,8 +186,22 @@
     <string name="settings_smart_browser_label">وحدة المتصفح الذكي (SmartBrowserPort)</string>
     <string name="settings_automation_label">وحدة التحكم الآلي (AutomationExecutorPort)</string>
     <string name="module_status_ready_interface">بنية جاهزة للربط</string>
+    <string name="settings_gemini_section">إعدادات الذكاء الاصطناعي</string>
+    <string name="settings_gemini_key_label">مفتاح Gemini API</string>
+    <string name="settings_gemini_key_placeholder">AIza...</string>
+    <string name="settings_gemini_key_hint">يُحفظ المفتاح محلياً في SharedPreferences باسم GEMINI_API_KEY ويُقرأ تلقائياً عند فتح التطبيق.</string>
+    <string name="settings_gemini_save_button">حفظ المفتاح</string>
+    <string name="settings_gemini_test_button">اختبار الاتصال</string>
+    <string name="settings_gemini_testing_label">جارٍ اختبار الاتصال…</string>
+    <string name="settings_gemini_clear_button">حذف المفتاح</string>
+    <string name="settings_gemini_status_ready">متصل ✅</string>
+    <string name="settings_gemini_status_missing">غير متصل ❌</string>
+    <string name="gemini_reply_bubble_title">رد Gemini</string>
+    <string name="settings_local_name_label">اسمك المحلي (اختياري بدون تسجيل دخول)</string>
+    <string name="settings_local_name_placeholder">مثال: أحمد</string>
+    <string name="settings_local_name_save_button">حفظ الاسم</string>
     <string name="settings_privacy_section">الخصوصية والأمان</string>
-    <string name="settings_privacy_summary">تُحفظ المهام محلياً على جهازك فقط. عند تحليل طلب أو تشغيل الإرشاد الذكي تُرسل صيغة الطلب وتسميات الأزرار غير الحساسة إلى Firebase AI Logic (Gemini) لتوليد الخطوات، ولا تتم قراءة كلمات المرور أو النصوص المكتوبة في حقول الإدخال أبداً، ويمكنك تعطيل استخراج العناصر أو حذف السجل في أي وقت.</string>
+    <string name="settings_privacy_summary">تُحفظ المهام والمفتاح محلياً على جهازك فقط (Room وSharedPreferences) بدون أي خادم وسيط أو تسجيل دخول. عند تحليل طلب أو تشغيل الإرشاد الذكي تُرسل صيغة الطلب وتسميات الأزرار غير الحساسة مباشرة إلى Gemini API، ولا تتم قراءة كلمات المرور أو النصوص المكتوبة في حقول الإدخال أبداً، ويمكنك تعطيل استخراج العناصر أو حذف السجل في أي وقت.</string>
     <string name="clear_history_button">مسح سجل المهام بالكامل</string>
 
     <!-- Permission Rationale Dialogs -->
@@ -203,7 +220,10 @@
 
     <!-- Toast / Feedback Messages -->
     <string name="feedback_empty_request">يرجى كتابة طلبك أولاً.</string>
-    <string name="feedback_task_saved_no_ai">تم حفظ الطلب في سجل المهام. محرك الذكاء الاصطناعي غير متصل بعد؛ يمكنك إضافة خطوات يدوياً لاختبار الإرشاد.</string>
+    <string name="feedback_task_saved_no_ai">أدخل مفتاح Gemini في الإعدادات أولاً</string>
+    <string name="feedback_gemini_key_saved">تم حفظ مفتاح Gemini محلياً بنجاح.</string>
+    <string name="feedback_gemini_key_cleared">تم مسح مفتاح Gemini المحلي.</string>
+    <string name="feedback_local_name_saved">تم حفظ الاسم المحلي بنجاح.</string>
     <string name="feedback_overlay_permission_required">يلزم تفعيل إذن الظهور فوق التطبيقات أولاً.</string>
     <string name="feedback_no_steps_for_guidance">أضف خطوة واحدة على الأقل قبل تشغيل الإرشاد العائم.</string>
 </resources>

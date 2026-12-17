@@ -63,6 +63,9 @@ fun SettingsScreen(
     onSetUseDynamicColor: (Boolean) -> Unit,
     onSetEnableScreenExtraction: (Boolean) -> Unit,
     onSetEnableAutoTargetSelection: (Boolean) -> Unit,
+    onSaveGeminiApiKey: (String) -> Unit = {},
+    onTestConnection: (String) -> Unit = {},
+    onSaveLocalUserName: (String) -> Unit = {},
     onClearAllHistory: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -84,6 +87,13 @@ fun SettingsScreen(
                 text = stringResource(R.string.settings_title),
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.Bold
+            )
+
+            AiConnectionSettingsCard(
+                uiState = uiState,
+                onSaveGeminiApiKey = onSaveGeminiApiKey,
+                onTestConnection = onTestConnection,
+                onSaveLocalUserName = onSaveLocalUserName
             )
 
             // Permissions & Transparency

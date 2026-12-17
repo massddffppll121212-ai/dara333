@@ -1,6 +1,7 @@
 package com.example
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -8,10 +9,12 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.test.core.app.ApplicationProvider
 import com.example.domain.model.TaskStep
+import com.example.domain.port.ConnectionTestResult
 import com.example.domain.port.ExtraExplanationResult
 import com.example.domain.port.OptionNotFoundResult
 import com.example.domain.port.PlannedStepDraft
@@ -51,6 +54,9 @@ class SmartAssistantUiTest {
             screenPackage: String?
         ): OptionNotFoundResult =
             delegate.reportOptionNotFound(taskRequest, step, visibleElements, screenPackage)
+
+        override suspend fun testConnection(overrideApiKey: String?): ConnectionTestResult =
+            delegate.testConnection(overrideApiKey)
     }
 
     private val gatewayRule = object : ExternalResource() {
@@ -113,8 +119,11 @@ class SmartAssistantUiTest {
         composeRule.onNodeWithTag("save_manual_step_button").performClick()
 
         composeRule.waitUntil(timeoutMillis = 5_000L) {
-            composeRule.onAllNodes(hasText("اختر البطارية")).fetchSemanticsNodes().isNotEmpty()
+            composeRule.onAllNodes(hasText("الخطوة 1 من 2")).fetchSemanticsNodes().isNotEmpty()
         }
+        composeRule.onNodeWithTag("current_task_list")
+            .performScrollToNode(hasText("اختر البطارية"))
+        composeRule.onNodeWithText("اختر البطارية").assertIsDisplayed()
 
         // 4. Start guidance session and verify Next / Previous / More Info / Not Found / Stop buttons
         composeRule.onNodeWithTag("current_task_list")
@@ -305,10 +314,11 @@ class SmartAssistantUiTest {
             override suspend fun planTask(userRequest: String): TaskPlanResult {
                 retryCalled = true
                 return TaskPlanResult.Success(
-                    listOf(
+                    drafts = listOf(
                         PlannedStepDraft("افتح الخريطة", "افتح خريطتك في المتصفح", "فتح"),
                         PlannedStepDraft("استيراد KML", "اضغط على استيراد وحدد الملف", "استيراد")
-                    )
+                    ),
+                    replySummary = "لإضافة ملف KML افتح خريطتك ثم اختر استيراد."
                 )
             }
 
@@ -316,11 +326,17 @@ class SmartAssistantUiTest {
                 ExtraExplanationResult.Success("شرح إضافي")
         }
 
-        composeRule.onNodeWithTag("retry_ai_plan_button").performClick()
+        composeRule.onNodeWithTag("current_task_list")
+            .performScrollToIndex(4)
+        composeRule.onNodeWithTag("retry_ai_plan_button").assertIsDisplayed().performClick()
         composeRule.waitUntil(timeoutMillis = 5_000L) { retryCalled }
         composeRule.waitUntil(timeoutMillis = 5_000L) {
             composeRule.onAllNodes(hasTestTag("retry_ai_plan_button")).fetchSemanticsNodes().isEmpty()
         }
+        composeRule.onNodeWithTag("current_task_list")
+            .performScrollToIndex(1)
+        composeRule.onNodeWithTag("gemini_reply_bubble").assertIsDisplayed()
+        composeRule.onNodeWithText("لإضافة ملف KML افتح خريطتك ثم اختر استيراد.").assertIsDisplayed()
         composeRule.onNodeWithTag("current_task_list")
             .performScrollToNode(hasText("افتح الخريطة"))
         composeRule.onNodeWithText("افتح الخريطة").assertIsDisplayed()
@@ -370,6 +386,98 @@ class SmartAssistantUiTest {
         composeRule.onNodeWithTag("current_task_list")
             .performScrollToNode(hasText("افتح البطارية"))
         composeRule.onNodeWithText("افتح البطارية").assertIsDisplayed()
+    }
+
+    @Test
+    fun missingKeyPrompt_topBarAiSettings_testConnection_andLocalName_updatesStateLocally() {
+        val app = ApplicationProvider.getApplicationContext<SmartAssistantApplication>()
+        var shouldFailConnection = true
+        MutableTestPlannerGateway.delegate = object : TaskPlannerGateway {
+            override val isConfigured: Boolean
+                get() = app.container.settingsRepository.currentSettings.geminiApiKey.isNotBlank()
+
+            override suspend fun planTask(userRequest: String): TaskPlanResult =
+                TaskPlanResult.NotConfigured("أدخل مفتاح Gemini في الإعدادات أولاً")
+
+            override suspend fun requestExtraExplanation(taskRequest: String, step: TaskStep) =
+                ExtraExplanationResult.NotConfigured("أدخل مفتاح Gemini في الإعدادات أولاً")
+
+            override suspend fun testConnection(overrideApiKey: String?): ConnectionTestResult {
+                return if (shouldFailConnection) {
+                    ConnectionTestResult.Failure("المفتاح غير صحيح")
+                } else {
+                    ConnectionTestResult.Success("مرحباً بك!")
+                }
+            }
+        }
+
+        composeRule.waitForIdle()
+        // Open AI Settings from top bar button
+        composeRule.onNodeWithTag("topbar_settings_button")
+            .assertIsDisplayed()
+            .performClick()
+
+        composeRule.waitUntil(timeoutMillis = 5_000L) {
+            composeRule.onAllNodes(hasTestTag("gemini_api_key_input")).fetchSemanticsNodes().isNotEmpty()
+        }
+
+        // Initially disconnected
+        composeRule.onNodeWithTag("gemini_connection_status_text").assertIsDisplayed()
+        composeRule.onNodeWithText("غير متصل ❌").assertIsDisplayed()
+
+        composeRule.onNodeWithTag("gemini_api_key_input")
+            .performScrollTo()
+            .performTextInput("AIzaLocalTestKey999")
+        composeRule.onNodeWithTag("save_gemini_api_key_button")
+            .performScrollTo()
+            .performClick()
+
+        composeRule.waitUntil(timeoutMillis = 5_000L) {
+            app.container.settingsRepository.currentSettings.geminiApiKey == "AIzaLocalTestKey999"
+        }
+
+        // Test failing connection shows "غير متصل ❌" + failure detail
+        composeRule.onNodeWithTag("test_gemini_connection_button")
+            .performScrollTo()
+            .performClick()
+        composeRule.waitUntil(timeoutMillis = 5_000L) {
+            composeRule.onAllNodes(hasTestTag("gemini_connection_detail_text")).fetchSemanticsNodes().isNotEmpty()
+        }
+        composeRule.onNodeWithText("غير متصل ❌").assertIsDisplayed()
+        composeRule.onNodeWithTag("gemini_connection_detail_text").assertIsDisplayed()
+        assertTrueCompat(
+            composeRule.onAllNodes(hasText("المفتاح غير صحيح")).fetchSemanticsNodes().isNotEmpty()
+        )
+
+        // Test successful connection shows "متصل ✅"
+        shouldFailConnection = false
+        composeRule.onNodeWithTag("test_gemini_connection_button")
+            .performScrollTo()
+            .performClick()
+        composeRule.waitUntil(timeoutMillis = 5_000L) {
+            composeRule.onAllNodes(hasText("متصل ✅")).fetchSemanticsNodes().isNotEmpty()
+        }
+        composeRule.onNodeWithTag("gemini_connection_status_text")
+            .assertIsDisplayed()
+            .assertTextEquals("متصل ✅")
+
+        // Save optional local name and navigate back to Home
+        composeRule.onNodeWithTag("local_user_name_input")
+            .performScrollTo()
+            .performTextInput("خالد")
+        composeRule.onNodeWithTag("save_local_name_button")
+            .performScrollTo()
+            .performClick()
+
+        composeRule.waitUntil(timeoutMillis = 5_000L) {
+            app.container.settingsRepository.currentSettings.localUserName == "خالد"
+        }
+
+        composeRule.onNodeWithTag("ai_settings_back_button").performClick()
+        composeRule.waitUntil(timeoutMillis = 5_000L) {
+            composeRule.onAllNodes(hasText("مرحباً، خالد")).fetchSemanticsNodes().isNotEmpty()
+        }
+        composeRule.onNodeWithText("مرحباً، خالد").assertIsDisplayed()
     }
 
     private fun assertTrueCompat(condition: Boolean) {

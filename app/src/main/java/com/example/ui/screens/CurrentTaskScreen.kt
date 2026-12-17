@@ -86,6 +86,7 @@ fun CurrentTaskScreen(
     onReportOptionNotFound: () -> Unit,
     onRequestOverlayRationale: () -> Unit,
     onOpenSettings: () -> Unit,
+    onOpenAiSettings: () -> Unit = onOpenSettings,
     onRetryAiPlan: (AssistantTask) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
@@ -171,7 +172,11 @@ fun CurrentTaskScreen(
                                 style = MaterialTheme.typography.labelLarge,
                                 color = MaterialTheme.colorScheme.primary
                             )
-                            TaskStatusBadge(status = task.status)
+                            TaskStatusBadge(
+                                status = task.status,
+                                isAiConfigured = uiState.isAiConfigured,
+                                hasErrorNote = !task.aiStatusNote.isNullOrBlank() && task.steps.isEmpty()
+                            )
                         }
 
                         Text(
@@ -180,17 +185,40 @@ fun CurrentTaskScreen(
                             fontWeight = FontWeight.Bold
                         )
 
-                        if (!task.aiStatusNote.isNullOrBlank() && task.steps.isEmpty()) {
+                        if (!task.aiStatusNote.isNullOrBlank()) {
+                            val isErrorNote = task.steps.isEmpty()
                             Surface(
-                                shape = MaterialTheme.shapes.small,
-                                color = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.55f)
+                                shape = MaterialTheme.shapes.medium,
+                                color = if (isErrorNote) {
+                                    MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.7f)
+                                } else {
+                                    MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)
+                                },
+                                modifier = Modifier.fillMaxWidth()
                             ) {
-                                Text(
-                                    text = task.aiStatusNote,
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onTertiaryContainer,
-                                    modifier = Modifier.padding(10.dp)
-                                )
+                                Column(
+                                    modifier = Modifier.padding(12.dp),
+                                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                                ) {
+                                    if (!isErrorNote) {
+                                        Text(
+                                            text = stringResource(R.string.gemini_reply_bubble_title),
+                                            style = MaterialTheme.typography.labelSmall,
+                                            fontWeight = FontWeight.Bold,
+                                            color = MaterialTheme.colorScheme.primary
+                                        )
+                                    }
+                                    Text(
+                                        text = task.aiStatusNote,
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = if (isErrorNote) {
+                                            MaterialTheme.colorScheme.onErrorContainer
+                                        } else {
+                                            MaterialTheme.colorScheme.onSurface
+                                        },
+                                        modifier = Modifier.testTag("gemini_reply_bubble")
+                                    )
+                                }
                             }
                         }
 
@@ -432,6 +460,22 @@ fun CurrentTaskScreen(
                                         Spacer(modifier = Modifier.width(6.dp))
                                         Text(stringResource(R.string.retry_ai_plan_button))
                                     }
+                                }
+                            } else {
+                                Spacer(modifier = Modifier.height(4.dp))
+                                FilledTonalButton(
+                                    onClick = onOpenAiSettings,
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .testTag("current_task_open_settings_button")
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.Settings,
+                                        contentDescription = stringResource(R.string.open_settings_button),
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                    Spacer(modifier = Modifier.width(6.dp))
+                                    Text(stringResource(R.string.task_status_missing_gemini_key))
                                 }
                             }
                         }

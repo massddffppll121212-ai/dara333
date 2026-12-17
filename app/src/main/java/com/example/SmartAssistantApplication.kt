@@ -1,11 +1,11 @@
 package com.example
 
 import android.app.Application
-import com.example.ai.FirebaseAiPlannerGateway
+import com.example.ai.DirectGeminiPlannerGateway
 import com.example.data.local.AssistantDatabase
-import com.example.data.repository.DataStoreSettingsRepository
 import com.example.data.repository.RoomTaskRepository
 import com.example.data.repository.SettingsRepository
+import com.example.data.repository.SharedPreferencesSettingsRepository
 import com.example.data.repository.TaskRepository
 import com.example.domain.port.AutomationExecutorPort
 import com.example.domain.port.ScreenInspectorPort
@@ -26,10 +26,12 @@ class AppContainer(application: Application) {
     }
 
     val settingsRepository: SettingsRepository by lazy {
-        DataStoreSettingsRepository(application)
+        SharedPreferencesSettingsRepository(application)
     }
 
-    var taskPlannerGateway: TaskPlannerGateway = FirebaseAiPlannerGateway()
+    var taskPlannerGateway: TaskPlannerGateway = DirectGeminiPlannerGateway {
+        settingsRepository.currentSettings.geminiApiKey
+    }
         internal set
 
     fun setPlannerGatewayForTesting(gateway: TaskPlannerGateway) {

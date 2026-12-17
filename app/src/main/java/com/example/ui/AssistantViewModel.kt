@@ -17,6 +17,7 @@ import com.example.domain.model.PermissionReadiness
 import com.example.domain.model.StepStatus
 import com.example.domain.model.TaskStatus
 import com.example.domain.port.AutomationExecutorPort
+import com.example.domain.port.ConnectionTestResult
 import com.example.domain.port.ScreenInspectorPort
 import com.example.domain.port.SmartBrowserPort
 import com.example.domain.port.TaskPlanResult
@@ -47,6 +48,9 @@ data class AssistantUiState(
     val historyFilter: TaskHistoryFilter = TaskHistoryFilter.ALL,
     val isAiConfigured: Boolean = false,
     val isPlanningTask: Boolean = false,
+    val isTestingConnection: Boolean = false,
+    val connectionTestSuccess: Boolean? = null,
+    val connectionStatusDetail: String? = null,
     val isSmartBrowserAvailable: Boolean = false,
     val isAutomationSupported: Boolean = false,
     val feedbackMessage: String? = null,
@@ -84,6 +88,9 @@ class AssistantViewModel(
     private val feedbackMessage = MutableStateFlow<String?>(null)
     private val navigateToCurrentTask = MutableStateFlow(false)
     private val isPlanningTask = MutableStateFlow(false)
+    private val isTestingConnection = MutableStateFlow(false)
+    private val connectionTestSuccess = MutableStateFlow<Boolean?>(null)
+    private val connectionStatusDetail = MutableStateFlow<String?>(null)
     private val permissionReadiness = MutableStateFlow(
         PermissionHelper.readPermissionReadiness(
             application,
@@ -99,6 +106,14 @@ class AssistantViewModel(
         guidanceCoordinator.guidanceState
     ) { input, tasks, selectedId, settings, guidance ->
         CoreBundle(input, tasks, selectedId, settings, guidance)
+    }
+
+    private val connectionDataFlow = combine(
+        isTestingConnection,
+        connectionTestSuccess,
+        connectionStatusDetail
+    ) { testing, success, detail ->
+        ConnectionBundle(testing, success, detail)
     }
 
     private val metaDataFlow = combine(
@@ -126,8 +141,9 @@ class AssistantViewModel(
 
     val uiState: StateFlow<AssistantUiState> = combine(
         coreDataFlow,
-        metaDataFlow
-    ) { core, meta ->
+        metaDataFlow,
+        connectionDataFlow
+    ) { core, meta, conn ->
         val resolvedTask = core.selectedId?.let { id ->
             core.tasks.firstOrNull { it.id == id }
         } ?: core.tasks.firstOrNull {
@@ -147,6 +163,9 @@ class AssistantViewModel(
             historyFilter = meta.filter,
             isAiConfigured = taskPlannerGateway.isConfigured,
             isPlanningTask = meta.isPlanningTask,
+            isTestingConnection = conn.isTesting,
+            connectionTestSuccess = conn.testSuccess,
+            connectionStatusDetail = conn.statusDetail,
             isSmartBrowserAvailable = smartBrowserPort.isAvailable,
             isAutomationSupported = automationExecutorPort.isSupported,
             feedbackMessage = meta.feedback,
@@ -190,13 +209,12 @@ class AssistantViewModel(
                         taskRepository.createTask(
                             userRequest = text,
                             status = TaskStatus.READY,
-                            aiStatusNote = null,
+                            aiStatusNote = planResult.replySummary,
                             stepDrafts = planResult.drafts
                         )
                     }
                     is TaskPlanResult.NotConfigured -> {
-                        feedbackMessage.value =
-                            application.getString(R.string.feedback_task_saved_no_ai)
+                        feedbackMessage.value = planResult.message
                         taskRepository.createTask(
                             userRequest = text,
                             status = TaskStatus.AWAITING_AI_PLAN,
@@ -205,6 +223,7 @@ class AssistantViewModel(
                         )
                     }
                     is TaskPlanResult.Error -> {
+                        feedbackMessage.value = planResult.message
                         taskRepository.createTask(
                             userRequest = text,
                             status = TaskStatus.AWAITING_AI_PLAN,
@@ -232,13 +251,12 @@ class AssistantViewModel(
                         taskRepository.populatePlannedSteps(
                             taskId = task.id,
                             status = TaskStatus.READY,
-                            aiStatusNote = null,
+                            aiStatusNote = planResult.replySummary,
                             stepDrafts = planResult.drafts
                         )
                     }
                     is TaskPlanResult.NotConfigured -> {
-                        feedbackMessage.value =
-                            application.getString(R.string.feedback_task_saved_no_ai)
+                        feedbackMessage.value = planResult.message
                         taskRepository.populatePlannedSteps(
                             taskId = task.id,
                             status = TaskStatus.AWAITING_AI_PLAN,
@@ -462,12 +480,65 @@ class AssistantViewModel(
         }
     }
 
+    fun saveGeminiApiKey(apiKey: String) {
+        viewModelScope.launch {
+            val clean = apiKey.trim()
+            settingsRepository.setGeminiApiKey(clean)
+            connectionTestSuccess.value = null
+            connectionStatusDetail.value = null
+            feedbackMessage.value = application.getString(
+                if (clean.isNotEmpty()) R.string.feedback_gemini_key_saved
+                else R.string.feedback_gemini_key_cleared
+            )
+        }
+    }
+
+    fun testGeminiConnection(rawKeyInput: String) {
+        if (isTestingConnection.value) return
+        viewModelScope.launch {
+            val clean = rawKeyInput.trim()
+            if (clean.isNotEmpty() && clean != settingsRepository.currentSettings.geminiApiKey) {
+                settingsRepository.setGeminiApiKey(clean)
+            }
+            isTestingConnection.value = true
+            try {
+                when (val res = taskPlannerGateway.testConnection(clean.ifEmpty { null })) {
+                    is ConnectionTestResult.Success -> {
+                        connectionTestSuccess.value = true
+                        connectionStatusDetail.value = res.replyText
+                        feedbackMessage.value = application.getString(R.string.settings_gemini_status_ready)
+                    }
+                    is ConnectionTestResult.Failure -> {
+                        connectionTestSuccess.value = false
+                        connectionStatusDetail.value = res.reason
+                        feedbackMessage.value = res.reason
+                    }
+                }
+            } finally {
+                isTestingConnection.value = false
+            }
+        }
+    }
+
+    fun saveLocalUserName(name: String) {
+        viewModelScope.launch {
+            settingsRepository.setLocalUserName(name.trim())
+            feedbackMessage.value = application.getString(R.string.feedback_local_name_saved)
+        }
+    }
+
     private data class CoreBundle(
         val input: String,
         val tasks: List<AssistantTask>,
         val selectedId: Long?,
         val settings: AssistantSettings,
         val guidance: GuidanceSessionState
+    )
+
+    private data class ConnectionBundle(
+        val isTesting: Boolean,
+        val testSuccess: Boolean?,
+        val statusDetail: String?
     )
 
     private data class MetaBundle(

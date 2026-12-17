@@ -13,7 +13,9 @@ data class AssistantSettings(
     val useDynamicColor: Boolean = false,
     val requireConfirmationBeforeAutomation: Boolean = true,
     val enableScreenExtraction: Boolean = true,
-    val enableAutoTargetSelection: Boolean = true
+    val enableAutoTargetSelection: Boolean = true,
+    val geminiApiKey: String = "",
+    val localUserName: String = ""
 )
 
 data class PermissionReadiness(

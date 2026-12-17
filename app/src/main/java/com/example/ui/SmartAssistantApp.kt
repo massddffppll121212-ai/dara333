@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ListAlt
 import androidx.compose.material.icons.automirrored.outlined.ListAlt
 import androidx.compose.material.icons.filled.History
@@ -22,6 +23,7 @@ import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationRail
@@ -56,6 +58,7 @@ import com.example.R
 import com.example.service.PermissionHelper
 import com.example.ui.components.ActiveGuidanceBanner
 import com.example.ui.components.PermissionRationaleDialog
+import com.example.ui.screens.AiSettingsScreen
 import com.example.ui.screens.CurrentTaskScreen
 import com.example.ui.screens.HistoryScreen
 import com.example.ui.screens.HomeScreen
@@ -67,6 +70,7 @@ object AssistantRoutes {
     const val ROUTE_CURRENT_TASK = "current_task"
     const val ROUTE_HISTORY = "history"
     const val ROUTE_SETTINGS = "settings"
+    const val ROUTE_AI_SETTINGS = "ai_settings"
 }
 
 private data class NavDestinationItem(
@@ -177,13 +181,51 @@ fun SmartAssistantApp(
                 contentWindowInsets = WindowInsets.safeDrawing,
                 snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
                 topBar = {
+                    val isAiSettingsRoute = currentRoute == AssistantRoutes.ROUTE_AI_SETTINGS
                     TopAppBar(
-                        title = { Text(stringResource(R.string.app_name)) },
+                        title = {
+                            Text(
+                                stringResource(
+                                    if (isAiSettingsRoute) R.string.settings_gemini_section
+                                    else R.string.app_name
+                                )
+                            )
+                        },
+                        navigationIcon = {
+                            if (isAiSettingsRoute) {
+                                IconButton(
+                                    onClick = { navController.popBackStack() },
+                                    modifier = Modifier.testTag("ai_settings_back_button")
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                                        contentDescription = stringResource(R.string.nav_home)
+                                    )
+                                }
+                            }
+                        },
+                        actions = {
+                            if (!isAiSettingsRoute) {
+                                IconButton(
+                                    onClick = {
+                                        navController.navigate(AssistantRoutes.ROUTE_AI_SETTINGS) {
+                                            launchSingleTop = true
+                                        }
+                                    },
+                                    modifier = Modifier.testTag("topbar_settings_button")
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.Settings,
+                                        contentDescription = stringResource(R.string.settings_gemini_section)
+                                    )
+                                }
+                            }
+                        },
                         colors = TopAppBarDefaults.topAppBarColors()
                     )
                 },
                 bottomBar = {
-                    if (!useNavigationRail) {
+                    if (!useNavigationRail && currentRoute != AssistantRoutes.ROUTE_AI_SETTINGS) {
                         NavigationBar {
                             destinations.forEach { dest ->
                                 val selected = currentRoute == dest.route
@@ -251,6 +293,11 @@ fun SmartAssistantApp(
                                     onOpenCurrentTask = {
                                         navigateTo(AssistantRoutes.ROUTE_CURRENT_TASK)
                                     },
+                                    onOpenSettings = {
+                                        navController.navigate(AssistantRoutes.ROUTE_AI_SETTINGS) {
+                                            launchSingleTop = true
+                                        }
+                                    },
                                     onRequestOverlayRationale = {
                                         activeRationale = RationaleType.OVERLAY
                                     },
@@ -280,6 +327,11 @@ fun SmartAssistantApp(
                                     },
                                     onOpenSettings = {
                                         navigateTo(AssistantRoutes.ROUTE_SETTINGS)
+                                    },
+                                    onOpenAiSettings = {
+                                        navController.navigate(AssistantRoutes.ROUTE_AI_SETTINGS) {
+                                            launchSingleTop = true
+                                        }
                                     },
                                     onRetryAiPlan = viewModel::retryAiPlanning
                                 )
@@ -313,7 +365,18 @@ fun SmartAssistantApp(
                                     onSetUseDynamicColor = viewModel::setUseDynamicColor,
                                     onSetEnableScreenExtraction = viewModel::setEnableScreenExtraction,
                                     onSetEnableAutoTargetSelection = viewModel::setEnableAutoTargetSelection,
+                                    onSaveGeminiApiKey = viewModel::saveGeminiApiKey,
+                                    onTestConnection = viewModel::testGeminiConnection,
+                                    onSaveLocalUserName = viewModel::saveLocalUserName,
                                     onClearAllHistory = viewModel::clearAllTasks
+                                )
+                            }
+                            composable(AssistantRoutes.ROUTE_AI_SETTINGS) {
+                                AiSettingsScreen(
+                                    uiState = uiState,
+                                    onSaveGeminiApiKey = viewModel::saveGeminiApiKey,
+                                    onTestConnection = viewModel::testGeminiConnection,
+                                    onSaveLocalUserName = viewModel::saveLocalUserName
                                 )
                             }
                         }

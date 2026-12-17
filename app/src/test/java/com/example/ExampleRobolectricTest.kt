@@ -391,8 +391,15 @@ class ExampleRobolectricTest {
         assertFalse(PermissionHelper.isAccessibilityServiceEnabled(context))
     }
 
+    private fun wrapGeminiEnvelope(innerJson: String): String {
+        val part = org.json.JSONObject().put("text", innerJson)
+        val content = org.json.JSONObject().put("parts", org.json.JSONArray().put(part))
+        val candidate = org.json.JSONObject().put("content", content)
+        return org.json.JSONObject().put("candidates", org.json.JSONArray().put(candidate)).toString()
+    }
+
     @Test
-    fun firebaseAiPlannerGateway_handlesFailover_offlineErrors_invalidJson_andAntiHallucination() = runTest {
+    fun directGeminiPlannerGateway_handlesMissingKey_failover_httpErrors_offline_invalidJson_andAntiHallucination() = runTest {
         val visibleElements = listOf(
             ScreenElementSnapshot(
                 packageName = "com.android.chrome",
@@ -412,61 +419,126 @@ class ExampleRobolectricTest {
             targetHint = "استيراد"
         )
 
-        // 1. Primary timeout triggers automatic fallback model and succeeds
-        val calls = mutableListOf<Pair<com.example.ai.AiModelChannel, Boolean>>()
-        val failoverGateway = com.example.ai.FirebaseAiPlannerGateway(
-            com.example.ai.AiStreamExecutor { channel, useFallback, _ ->
-                calls.add(channel to useFallback)
-                if (!useFallback) {
-                    kotlinx.coroutines.delay(30_000L)
-                }
-                """{"steps":[{"title":"فتح المتصفح","instruction":"افتح Chrome","targetHint":"Chrome"},{"title":"استيراد الملف","instruction":"اضغط استيراد","targetHint":null}]}"""
+        // 0. Missing API key immediately returns NotConfigured with Arabic Settings prompt
+        var missingKeyCalls = 0
+        val unconfiguredGateway = com.example.ai.DirectGeminiPlannerGateway(
+            apiKeyProvider = { "   " },
+            customTransport = com.example.ai.GeminiHttpTransport { _, _, _ ->
+                missingKeyCalls++
+                com.example.ai.GeminiHttpResponse(200, "{}")
             }
         )
+        assertFalse(unconfiguredGateway.isConfigured)
+        val missingRes = unconfiguredGateway.planTask("استيراد ملف KML")
+        assertTrue(missingRes is TaskPlanResult.NotConfigured)
+        assertEquals(
+            "أدخل مفتاح Gemini في الإعدادات أولاً",
+            (missingRes as TaskPlanResult.NotConfigured).message
+        )
+        assertEquals(0, missingKeyCalls)
+
+        // 1. Primary model is gemini-1.5-flash and 429 quota triggers automatic fallback to gemini-2.5-flash
+        assertEquals("gemini-1.5-flash", com.example.ai.DirectGeminiPlannerGateway.PRIMARY_MODEL)
+        val calledModels = mutableListOf<Pair<String, String>>()
+        val failoverGateway = com.example.ai.DirectGeminiPlannerGateway(
+            apiKeyProvider = { "test-gemini-key" },
+            customTransport = com.example.ai.GeminiHttpTransport { modelName, apiKey, _ ->
+                calledModels.add(modelName to apiKey)
+                if (modelName == com.example.ai.DirectGeminiPlannerGateway.PRIMARY_MODEL) {
+                    com.example.ai.GeminiHttpResponse(429, """{"error":{"message":"Quota exceeded"}}""")
+                } else {
+                    val payload = """{"reply":"إليك خطوات استيراد الملف بسهولة.","steps":[{"title":"فتح المتصفح","instruction":"افتح Chrome","targetHint":"Chrome"},{"title":"استيراد الملف","instruction":"اضغط استيراد","targetHint":null}]}"""
+                    com.example.ai.GeminiHttpResponse(200, wrapGeminiEnvelope(payload))
+                }
+            }
+        )
+        assertTrue(failoverGateway.isConfigured)
         val planResult = failoverGateway.planTask("استيراد ملف KML")
         assertTrue(planResult is TaskPlanResult.Success)
-        val steps = (planResult as TaskPlanResult.Success).drafts
+        val successResult = planResult as TaskPlanResult.Success
+        val steps = successResult.drafts
         assertEquals(2, steps.size)
+        assertEquals("إليك خطوات استيراد الملف بسهولة.", successResult.replySummary)
         assertEquals("فتح المتصفح", steps[0].title)
         assertNull(steps[1].targetHint)
         assertEquals(
             listOf(
-                com.example.ai.AiModelChannel.PLAN to false,
-                com.example.ai.AiModelChannel.PLAN to true
+                com.example.ai.DirectGeminiPlannerGateway.PRIMARY_MODEL to "test-gemini-key",
+                com.example.ai.DirectGeminiPlannerGateway.FALLBACK_MODEL to "test-gemini-key"
             ),
-            calls
+            calledModels
         )
 
-        // 2. Offline UnknownHostException returns clear Arabic offline message without fallback retry
-        val offlineCalls = mutableListOf<Boolean>()
-        val offlineGateway = com.example.ai.FirebaseAiPlannerGateway(
-            com.example.ai.AiStreamExecutor { _, useFallback, _ ->
-                offlineCalls.add(useFallback)
+        // 2. HTTP 401/403 invalid API key fails fast without fallback retry
+        val authCalls = mutableListOf<String>()
+        val invalidKeyGateway = com.example.ai.DirectGeminiPlannerGateway(
+            apiKeyProvider = { "bad-key" },
+            customTransport = com.example.ai.GeminiHttpTransport { modelName, _, _ ->
+                authCalls.add(modelName)
+                com.example.ai.GeminiHttpResponse(403, """{"error":{"message":"API key not valid"}}""")
+            }
+        )
+        val authResult = invalidKeyGateway.planTask("استيراد ملف KML")
+        assertTrue(authResult is TaskPlanResult.Error)
+        assertEquals("المفتاح غير صحيح", (authResult as TaskPlanResult.Error).message)
+        assertEquals(listOf(com.example.ai.DirectGeminiPlannerGateway.PRIMARY_MODEL), authCalls)
+
+        // 3. Offline UnknownHostException returns clear Arabic offline message without fallback retry
+        val offlineCalls = mutableListOf<String>()
+        val offlineGateway = com.example.ai.DirectGeminiPlannerGateway(
+            apiKeyProvider = { "test-gemini-key" },
+            customTransport = com.example.ai.GeminiHttpTransport { modelName, _, _ ->
+                offlineCalls.add(modelName)
                 throw java.net.UnknownHostException("Unable to resolve host")
             }
         )
         val offlineResult = offlineGateway.planTask("استيراد ملف KML")
         assertTrue(offlineResult is TaskPlanResult.Error)
-        assertTrue((offlineResult as TaskPlanResult.Error).message.contains("غير متصل بالإنترنت"))
-        assertEquals(listOf(false), offlineCalls)
+        assertEquals("تحقق من اتصال الإنترنت", (offlineResult as TaskPlanResult.Error).message)
+        assertEquals(listOf(com.example.ai.DirectGeminiPlannerGateway.PRIMARY_MODEL), offlineCalls)
 
-        // 3. Malformed JSON returns clean error without crashing
-        val malformedGateway = com.example.ai.FirebaseAiPlannerGateway(
-            com.example.ai.AiStreamExecutor { _, _, _ -> "{not valid json" }
+        // 4. Connection test sends "مرحبا" in contents -> parts -> text and reports exact status
+        var capturedRequestJson = ""
+        val connectionOkGateway = com.example.ai.DirectGeminiPlannerGateway(
+            apiKeyProvider = { "" },
+            customTransport = com.example.ai.GeminiHttpTransport { modelName, _, requestJson ->
+                assertEquals(com.example.ai.DirectGeminiPlannerGateway.PRIMARY_MODEL, modelName)
+                capturedRequestJson = requestJson
+                com.example.ai.GeminiHttpResponse(200, wrapGeminiEnvelope("أهلاً بك! كيف يمكنني مساعدتك؟"))
+            }
+        )
+        val testSuccess = connectionOkGateway.testConnection("AIzaOverrideKey123")
+        assertTrue(testSuccess is com.example.domain.port.ConnectionTestResult.Success)
+        assertTrue(capturedRequestJson.contains("\"contents\""))
+        assertTrue(capturedRequestJson.contains("\"parts\""))
+        assertTrue(capturedRequestJson.contains("مرحبا"))
+
+        val testAuthFail = invalidKeyGateway.testConnection()
+        assertTrue(testAuthFail is com.example.domain.port.ConnectionTestResult.Failure)
+        assertTrue((testAuthFail as com.example.domain.port.ConnectionTestResult.Failure).reason.contains("المفتاح غير صحيح"))
+
+        // 5. Malformed JSON returns clean error without crashing
+        val malformedGateway = com.example.ai.DirectGeminiPlannerGateway(
+            apiKeyProvider = { "test-gemini-key" },
+            customTransport = com.example.ai.GeminiHttpTransport { _, _, _ ->
+                com.example.ai.GeminiHttpResponse(200, wrapGeminiEnvelope("{not valid json"))
+            }
         )
         val malformedResult = malformedGateway.planTask("استيراد ملف KML")
         assertTrue(malformedResult is TaskPlanResult.Error)
 
-        // 4. Evaluation strips hallucinated labels and downgrades MATCHED -> UNCERTAIN
-        val evalHallucinatedGateway = com.example.ai.FirebaseAiPlannerGateway(
-            com.example.ai.AiStreamExecutor { channel, _, _ ->
-                when (channel) {
-                    com.example.ai.AiModelChannel.EVALUATION ->
+        // 6. Evaluation strips hallucinated labels and downgrades MATCHED -> UNCERTAIN
+        val evalHallucinatedGateway = com.example.ai.DirectGeminiPlannerGateway(
+            apiKeyProvider = { "test-gemini-key" },
+            customTransport = com.example.ai.GeminiHttpTransport { _, _, requestJson ->
+                val inner = when {
+                    requestJson.contains("قيّم هل الشاشة الحالية") ->
                         """{"confidence":"MATCHED","matchedElementLabel":"زر سحري غير موجود","updatedInstruction":"تحقق من القائمة","note":"غير مؤكد"}"""
-                    com.example.ai.AiModelChannel.NOT_FOUND ->
+                    requestJson.contains("لم أجد هذا الخيار") ->
                         """{"alternativeGuidance":"اختر زر استيراد الظاهر.","clarificationQuestion":"هل يظهر أمامك؟","matchedAlternativeLabel":"استيراد"}"""
                     else -> """{"explanation":"شرح مبسط"}"""
                 }
+                com.example.ai.GeminiHttpResponse(200, wrapGeminiEnvelope(inner))
             }
         )
         val evalRes = evalHallucinatedGateway.evaluateStepOnScreen("مهمة", step, visibleElements, "com.android.chrome")
@@ -478,5 +550,26 @@ class ExampleRobolectricTest {
         val notFoundRes = evalHallucinatedGateway.reportOptionNotFound("مهمة", step, visibleElements, "com.android.chrome")
         assertTrue(notFoundRes is com.example.domain.port.OptionNotFoundResult.Success)
         assertEquals("استيراد", (notFoundRes as com.example.domain.port.OptionNotFoundResult.Success).matchedAlternativeLabel)
+    }
+
+    @Test
+    fun sharedPreferencesSettingsRepository_persistsGeminiKeyAndLocalUserName() = runTest {
+        val prefsName = "test_prefs_check"
+        val rawPrefs = context.getSharedPreferences(prefsName, Context.MODE_PRIVATE)
+        rawPrefs.edit().clear().commit()
+
+        val repo1 = com.example.data.repository.SharedPreferencesSettingsRepository(context, prefsName)
+        repo1.setGeminiApiKey("  AIzaTestLocalKey123  ")
+        repo1.setLocalUserName("  سارة  ")
+
+        assertEquals(
+            "AIzaTestLocalKey123",
+            rawPrefs.getString(com.example.data.repository.SharedPreferencesSettingsRepository.KEY_GEMINI_API_KEY, "")
+        )
+        assertEquals("GEMINI_API_KEY", com.example.data.repository.SharedPreferencesSettingsRepository.KEY_GEMINI_API_KEY)
+
+        val repo2 = com.example.data.repository.SharedPreferencesSettingsRepository(context, prefsName)
+        assertEquals("AIzaTestLocalKey123", repo2.currentSettings.geminiApiKey)
+        assertEquals("سارة", repo2.currentSettings.localUserName)
     }
 }
