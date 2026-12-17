@@ -437,8 +437,9 @@ class ExampleRobolectricTest {
         )
         assertEquals(0, missingKeyCalls)
 
-        // 1. Primary model is gemini-1.5-flash and 429 quota triggers automatic fallback to gemini-2.5-flash
+        // 1. Primary model is gemini-1.5-flash and 429 quota triggers automatic fallback to gemini-3.5-flash-lite
         assertEquals("gemini-1.5-flash", com.example.ai.DirectGeminiPlannerGateway.PRIMARY_MODEL)
+        assertEquals("gemini-3.5-flash-lite", com.example.ai.DirectGeminiPlannerGateway.FALLBACK_MODEL)
         val calledModels = mutableListOf<Pair<String, String>>()
         val failoverGateway = com.example.ai.DirectGeminiPlannerGateway(
             apiKeyProvider = { "test-gemini-key" },

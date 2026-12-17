@@ -664,7 +664,7 @@ class DirectGeminiPlannerGateway internal constructor(
         const val NO_INTERNET_MESSAGE = "تحقق من اتصال الإنترنت"
         const val TIMEOUT_MESSAGE = "انتهت مهلة الاتصال بـ Gemini. تحقق من اتصال الإنترنت وحاول مجدداً."
         internal const val PRIMARY_MODEL = "gemini-1.5-flash"
-        internal const val FALLBACK_MODEL = "gemini-2.5-flash"
+        internal const val FALLBACK_MODEL = "gemini-3.5-flash-lite"
         private const val GEMINI_API_BASE = "https://generativelanguage.googleapis.com/v1beta"
         private const val CONNECT_TIMEOUT_MS = 5_000
         private const val READ_TIMEOUT_MS = 8_000
